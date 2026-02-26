@@ -7,6 +7,7 @@ export interface Task {
   description: string;
   column: TaskColumn;
   priority: TaskPriority;
+  order: number;
 }
 
 export interface BoardState {

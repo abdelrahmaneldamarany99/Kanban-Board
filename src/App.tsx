@@ -33,12 +33,14 @@ const App: React.FC = () => {
   ];
 
   const filteredTasks = useMemo(() => {
-    return tasks.filter((task) => {
-      const matchesSearch =
-        task.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        task.description.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchesSearch;
-    });
+    return tasks
+      .filter((task) => {
+        const matchesSearch =
+          task.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          task.description.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchesSearch;
+      })
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   }, [tasks, searchQuery]);
 
   const onDragEnd = (result: DropResult) => {
@@ -52,12 +54,35 @@ const App: React.FC = () => {
       return;
 
     const task = tasks.find((t) => t.id === draggableId);
-    if (task) {
-      updateTask.mutate({
-        ...task,
-        column: destination.droppableId as IColumn,
-      });
+    if (!task) return;
+
+    // Get all tasks in the destination column, sorted
+    const destTasks = filteredTasks.filter(
+      (t) => t.column === destination.droppableId
+    );
+
+    let newOrder: number;
+
+    if (destTasks.length === 0) {
+      newOrder = 1000;
+    } else if (destination.index === 0) {
+      // Dropped at the top
+      newOrder = destTasks[0].order - 1000;
+    } else if (destination.index >= destTasks.length) {
+      // Dropped at the bottom
+      newOrder = destTasks[destTasks.length - 1].order + 1000;
+    } else {
+      // Dropped between two tasks
+      const prevTask = destTasks[destination.index - 1];
+      const nextTask = destTasks[destination.index];
+      newOrder = (prevTask.order + nextTask.order) / 2;
     }
+
+    updateTask.mutate({
+      ...task,
+      column: destination.droppableId as IColumn,
+      order: newOrder,
+    });
   };
 
   if (isLoading)
@@ -83,7 +108,7 @@ const App: React.FC = () => {
               style={{ width: "100px", height: "100px" }}
               alt="logo"
             />
-            <h4 className="fw-bold mt-0">Kanban Board</h4>
+            <h4 className="fw-bold mt-0 text-dark text-bold">Kanban Board</h4>
             <br />
             <span className="text-muted small border-start ps-3">
               {tasks.length} tasks

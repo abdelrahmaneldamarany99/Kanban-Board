@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Modal, Button, Form } from "react-bootstrap";
-import type { TaskPriority, TaskColumn } from "../types";
-import { useAddTask } from "../api/tasks";
+import type { TaskPriority, TaskColumn, Task } from "../types";
+import { useAddTask, useTasks } from "../api/tasks";
 
 interface Props {
   show: boolean;
@@ -14,11 +14,26 @@ const AddTaskModal: React.FC<Props> = ({ show, onHide, defaultColumn }) => {
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<TaskPriority>("medium");
 
+  const { data: tasks = [] } = useTasks();
   const addTaskMutation = useAddTask();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
+
+    // Calculate order based on priority
+    // High priority -> 0 (top)
+    // Medium/Low -> maxOrder + 1000 (bottom)
+    const columnTasks = tasks.filter((t) => t.column === defaultColumn);
+    let order = 0;
+
+    if (priority !== "high" && columnTasks.length > 0) {
+      const maxOrder = Math.max(...columnTasks.map((t) => t.order ?? 0));
+      order = maxOrder + 1000;
+    } else if (priority === "high" && columnTasks.length > 0) {
+      const minOrder = Math.min(...columnTasks.map((t) => t.order ?? 0));
+      order = minOrder - 1000;
+    }
 
     addTaskMutation.mutate(
       {
@@ -26,6 +41,7 @@ const AddTaskModal: React.FC<Props> = ({ show, onHide, defaultColumn }) => {
         description,
         priority,
         column: defaultColumn,
+        order,
       },
       {
         onSuccess: () => {

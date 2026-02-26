@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import type { Task } from '../types';
 
-const API_URL = 'http://localhost:4000/tasks';
+const API_URL = `${import.meta.env.VITE_API_URL}/tasks`;
 
 export const useTasks = () => {
   return useQuery<Task[]>({
