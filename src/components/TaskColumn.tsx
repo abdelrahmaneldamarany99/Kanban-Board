@@ -1,6 +1,6 @@
 import React from "react";
 import { Droppable } from "@hello-pangea/dnd";
-import type { Task } from "../types";
+import type { Task, TaskColumn as TaskColumnType } from "../types";
 import TaskCard from "./TaskCard";
 import { Plus } from "lucide-react";
 
@@ -9,7 +9,7 @@ interface Props {
   title: string;
   tasks: Task[];
   count: number;
-  onAddTask: (columnId: TaskColumn) => void;
+  onAddTask: (columnId: TaskColumnType) => void;
 }
 
 const TaskColumn: React.FC<Props> = ({

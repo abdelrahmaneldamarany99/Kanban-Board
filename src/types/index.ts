@@ -12,4 +12,5 @@ export interface Task {
 
 export interface BoardState {
   searchQuery: string;
+  filterPriority: TaskPriority | "all";
 }

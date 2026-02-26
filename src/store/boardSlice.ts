@@ -3,6 +3,7 @@ import type { BoardState, TaskPriority } from '../types';
 
 const initialState: BoardState = {
   searchQuery: '',
+  filterPriority: 'all',
 };
 
 const boardSlice = createSlice({

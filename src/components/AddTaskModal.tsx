@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Modal, Button, Form } from "react-bootstrap";
-import type { TaskPriority, TaskColumn, Task } from "../types";
+import type { TaskPriority, TaskColumn } from "../types";
 import { useAddTask, useTasks } from "../api/tasks";
 
 interface Props {
